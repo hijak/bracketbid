@@ -1,0 +1,46 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { cn } from '@/lib/utils'
+
+interface Props {
+  modelValue?: string | number
+  options?: Array<{ value: string | number; label: string }>
+  placeholder?: string
+  disabled?: boolean
+  class?: string
+}
+
+const props = withDefaults(defineProps<Props>(), {
+  placeholder: 'Select an option...',
+  options: () => []
+})
+
+const emit = defineEmits<{
+  'update:modelValue': [value: string | number]
+}>()
+
+const selectClasses = computed(() => {
+  return cn(
+    'flex h-10 w-full items-center justify-between rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
+    props.class
+  )
+})
+</script>
+
+<template>
+  <select
+    :class="selectClasses"
+    :value="modelValue"
+    :disabled="disabled"
+    @change="emit('update:modelValue', ($event.target as HTMLSelectElement).value)"
+  >
+    <option value="" disabled>{{ placeholder }}</option>
+    <option
+      v-for="option in options"
+      :key="option.value"
+      :value="option.value"
+    >
+      {{ option.label }}
+    </option>
+  </select>
+</template>
